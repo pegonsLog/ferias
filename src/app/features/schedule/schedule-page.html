@@ -1,0 +1,204 @@
+<div class="page">
+  <app-page-header
+    class="no-print"
+    heading="Programação de férias"
+    description="Grade diária dos funcionários no período escolhido, pronta para impressão."
+  >
+    <button
+      mat-flat-button
+      type="button"
+      (click)="print()"
+      [disabled]="status() !== 'ready' || rows().length === 0"
+    >
+      <mat-icon>print</mat-icon>
+      Imprimir
+    </button>
+  </app-page-header>
+
+  <section class="card no-print" aria-label="Período">
+    <div class="card__body filters">
+      <mat-button-toggle-group
+        class="kind-toggle"
+        hideSingleSelectionIndicator
+        aria-label="Tamanho do período"
+        [value]="kind()"
+        (change)="setKind($event.value)"
+      >
+        <mat-button-toggle value="month">Mês</mat-button-toggle>
+        <mat-button-toggle value="quarter">3 meses</mat-button-toggle>
+        <mat-button-toggle value="year">Ano</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="stepLabel().prev"
+        (click)="shift(-1)"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <mat-form-field class="range-field" subscriptSizing="dynamic" [formGroup]="range">
+        <mat-label>Período</mat-label>
+        <mat-date-range-input [rangePicker]="picker">
+          <input matStartDate formControlName="start" placeholder="Início" />
+          <input matEndDate formControlName="end" placeholder="Término" />
+        </mat-date-range-input>
+        <mat-datepicker-toggle matIconSuffix [for]="picker" />
+        <mat-date-range-picker #picker />
+      </mat-form-field>
+      <button mat-icon-button type="button" [attr.aria-label]="stepLabel().next" (click)="shift(1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+
+      <span class="spacer"></span>
+
+      @if (status() === 'ready') {
+        <span class="summary">
+          <strong>{{ dayCount() }}</strong> dias ·
+          <strong>{{ rows().length }}</strong>
+          @if (filtered()) {
+            de {{ allRows().length }}
+          }
+          {{
+            (filtered() ? allRows().length : rows().length) === 1 ? 'funcionário' : 'funcionários'
+          }}
+        </span>
+      }
+    </div>
+    @if (range.hasError('tooLong')) {
+      <div class="card__body range-error">
+        <div class="alert alert--error" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>Escolha um período de até {{ maxDays }} dias.</span>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (status() === 'ready' && allRows().length) {
+    <section class="card no-print filters-panel" aria-label="Turnos e cargos">
+      <header class="filters-panel__header">
+        <button
+          type="button"
+          class="filters-panel__toggle"
+          aria-controls="schedule-category-filters"
+          [attr.aria-expanded]="!collapsed()"
+          (click)="toggleCollapsed()"
+        >
+          <mat-icon
+            class="filters-panel__chevron"
+            [class.filters-panel__chevron--open]="!collapsed()"
+            >expand_more</mat-icon
+          >
+          <span class="filters-panel__title">Turnos e cargos</span>
+          <span class="filters-panel__summary" [class.filters-panel__summary--active]="filtered()">
+            {{ panelSummary() }}
+          </span>
+        </button>
+        <span class="spacer"></span>
+        <button
+          mat-button
+          type="button"
+          (click)="frame()"
+          [disabled]="rows().length === 0"
+          matTooltip="Centraliza a grade na tela"
+        >
+          <mat-icon>fit_screen</mat-icon>
+          Enquadrar
+        </button>
+        <button mat-button type="button" (click)="toggleCollapsed()">
+          {{ collapsed() ? 'Expandir' : 'Recolher' }}
+        </button>
+      </header>
+      <div
+        id="schedule-category-filters"
+        class="card__body category-filters"
+        [hidden]="collapsed()"
+      >
+        @for (group of groups(); track group.id) {
+          <fieldset class="category">
+            <legend class="category__title">{{ group.title }}</legend>
+            <mat-checkbox
+              class="category__all"
+              [checked]="group.all"
+              [indeterminate]="group.some"
+              (change)="toggleAll(group.id, $event.checked)"
+            >
+              Todos
+            </mat-checkbox>
+            <div class="category__items">
+              @for (item of group.items; track item.key) {
+                <mat-checkbox
+                  [checked]="item.checked"
+                  (change)="toggle(group.id, item.key, $event.checked)"
+                >
+                  {{ item.label }} <span class="category__count">{{ item.count }}</span>
+                </mat-checkbox>
+              }
+            </div>
+          </fieldset>
+        }
+      </div>
+    </section>
+  }
+
+  <article class="card print-sheet schedule">
+    @if (status() === 'loading') {
+      <mat-progress-bar class="card__loading no-print" mode="indeterminate" />
+    }
+
+    <h1 class="schedule__title">
+      Programação de férias
+      @if (title().month) {
+        <span class="schedule__month">{{ title().month }}</span> GARBO - {{ title().year }}
+      } @else if (title().year) {
+        GARBO - <span class="schedule__month">{{ title().year }}</span>
+      } @else {
+        <span class="schedule__month">{{ title().range }}</span> GARBO
+      }
+    </h1>
+    @if (filterSummary()) {
+      <p class="schedule__filters">{{ filterSummary() }}</p>
+    }
+
+    @if (status() === 'error') {
+      <app-empty-state
+        class="no-print"
+        tone="error"
+        icon="cloud_off"
+        heading="Não foi possível carregar os funcionários"
+        message="Verifique sua conexão com a internet e tente novamente."
+      >
+        <button mat-stroked-button type="button" (click)="reload()">
+          <mat-icon>refresh</mat-icon>
+          Tentar novamente
+        </button>
+      </app-empty-state>
+    } @else if (status() === 'ready' && allRows().length && rows().length === 0) {
+      <app-empty-state
+        class="no-print"
+        icon="filter_alt_off"
+        heading="Nenhum funcionário com os turnos e cargos escolhidos"
+        message="Marque pelo menos um turno e um cargo que tenham funcionários."
+      >
+        <button mat-stroked-button type="button" (click)="showAll()">
+          <mat-icon>select_all</mat-icon>
+          Mostrar todos
+        </button>
+      </app-empty-state>
+    } @else if (status() === 'ready' && rows().length === 0) {
+      <app-empty-state
+        icon="groups"
+        heading="Nenhum funcionário ativo"
+        message="Cadastre ou reative funcionários na tela Funcionários para montar a programação."
+      />
+    } @else if (status() === 'ready') {
+      <app-schedule-grid
+        [rows]="rows()"
+        [colorRows]="allRows()"
+        [start]="period().start"
+        [end]="period().end"
+      />
+    }
+  </article>
+</div>

@@ -33,7 +33,10 @@ export const NAVIGATION: readonly NavSection[] = [
   },
   {
     title: 'Impressão',
-    items: [{ label: 'Lista mensal', icon: 'print', route: '/relatorios/lista-mensal' }],
+    items: [
+      { label: 'Lista mensal', icon: 'print', route: '/relatorios/lista-mensal' },
+      { label: 'Programação de férias', icon: 'view_timeline', route: '/relatorios/programacao' },
+    ],
   },
   {
     title: 'Manutenção',

@@ -61,7 +61,10 @@ export class EmployeeRepository {
   }
 
   async create(data: EmployeeData): Promise<string> {
-    const ref = await addDoc(collection(this.db, COLLECTIONS.employees), { ...data });
+    const ref = await addDoc(collection(this.db, COLLECTIONS.employees), {
+      ...data,
+      active: true,
+    });
     return ref.id;
   }
 
@@ -112,6 +115,11 @@ export class EmployeeRepository {
     }
     await batch.commit();
     return refs.size;
+  }
+
+  /** Ativa ou desativa o funcionário, sem alterar nenhum outro dado. */
+  setActive(id: string, active: boolean): Promise<void> {
+    return updateDoc(doc(this.db, COLLECTIONS.employees, id), { active });
   }
 
   remove(id: string): Promise<void> {

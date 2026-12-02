@@ -1,0 +1,292 @@
+:host {
+  --grid-line: #cbd5e1;
+  --grid-weekend: #92d050;
+  --grid-weekend-header: #7cc242;
+  --grid-period: #3b82f6;
+  --grid-header: #f1f5f9;
+  --grid-day-width: 30px;
+  --grid-row-height: 26px;
+  --grid-reg-width: 58px;
+  --grid-name-width: 150px;
+  --grid-office-width: 112px;
+  --grid-shift-width: 72px;
+
+  display: block;
+}
+
+.grid-scroll {
+  // Barra de rolagem mais grossa que a padrão do sistema, para arrastar a grade de lado com
+  // facilidade. (No Chrome/Edge, os estilos ::-webkit-scrollbar só valem com estes em `auto`.)
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+
+  overflow: auto;
+  // Quase a tela inteira: ao rolar a página até a grade, ela ocupa o espaço visível.
+  max-height: calc(100vh - 200px);
+  // Vão entre a última linha e a barra de rolagem horizontal.
+  padding-bottom: 30px;
+  border: 1px solid var(--grid-line);
+  border-radius: 10px;
+}
+
+.grid-scroll::-webkit-scrollbar {
+  width: 12px;
+  height: 18px;
+}
+
+.grid-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.grid-scroll::-webkit-scrollbar-thumb {
+  border: 4px solid #f1f5f9;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.grid-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.grid-scroll::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+.grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: var(--app-surface);
+}
+
+th,
+td {
+  height: var(--grid-row-height);
+  padding: 0;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  white-space: nowrap;
+}
+
+// Cabeçalho fixo no topo da área de rolagem.
+thead th {
+  position: sticky;
+  z-index: 2;
+  font-weight: 600;
+  text-align: center;
+  background: var(--grid-header);
+}
+
+.grid__months th {
+  top: 0;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+// Sem a linha dos meses, as duas linhas de dias começam no topo.
+.grid__weekdays th {
+  top: 0;
+}
+
+.grid__numbers th {
+  top: var(--grid-row-height);
+}
+
+.grid__months ~ .grid__weekdays th {
+  top: var(--grid-row-height);
+}
+
+.grid__months ~ .grid__numbers th {
+  top: calc(var(--grid-row-height) * 2);
+}
+
+// Matrícula e nome fixos à esquerda.
+.col-fixed {
+  position: sticky;
+  z-index: 1;
+  background: var(--app-surface);
+}
+
+thead .col-fixed {
+  z-index: 3;
+  background: var(--grid-header);
+}
+
+// Larguras travadas: a coluna do nome fica fixa logo após a da matrícula.
+.col-reg {
+  left: 0;
+  min-width: var(--grid-reg-width);
+  max-width: var(--grid-reg-width);
+  width: var(--grid-reg-width);
+  padding: 0 6px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+.col-name {
+  left: var(--grid-reg-width);
+  min-width: var(--grid-name-width);
+  max-width: var(--grid-name-width);
+  width: var(--grid-name-width);
+  padding: 0 10px;
+  overflow: hidden;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+// Turno e cargo: colunas estreitas; título e conteúdo cortados com reticências.
+.col-office,
+.col-shift {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-shift {
+  left: calc(var(--grid-reg-width) + var(--grid-name-width));
+  min-width: var(--grid-shift-width);
+  max-width: var(--grid-shift-width);
+  width: var(--grid-shift-width);
+  padding: 0 6px;
+}
+
+.col-office {
+  left: calc(var(--grid-reg-width) + var(--grid-name-width) + var(--grid-shift-width));
+  min-width: var(--grid-office-width);
+  max-width: var(--grid-office-width);
+  width: var(--grid-office-width);
+  padding: 0 8px;
+  // Separa as colunas fixas dos dias.
+  border-right: 2px solid #94a3b8;
+}
+
+.col-tag {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.col-title {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-text);
+}
+
+thead .col-name.col-title {
+  text-align: center;
+}
+
+// Colunas dos dias.
+.day {
+  min-width: var(--grid-day-width);
+  width: var(--grid-day-width);
+  font-size: 12px;
+}
+
+.day--number {
+  font-size: 13px;
+}
+
+.day--weekend {
+  background: var(--grid-weekend-header);
+}
+
+.day--month-start {
+  border-left: 2px solid #64748b;
+}
+
+.cell {
+  min-width: var(--grid-day-width);
+}
+
+.cell--weekend {
+  background: var(--grid-weekend);
+}
+
+// Período colorido: barra contínua do primeiro ao último dia.
+.cell--on {
+  background: var(--grid-period);
+  border-right-color: var(--grid-period);
+}
+
+.cell--last {
+  border-right-color: var(--grid-line);
+}
+
+tbody tr:hover .col-reg,
+tbody tr:hover .col-name {
+  background: #eef2ff;
+}
+
+@media print {
+  .print-month--break {
+    break-before: page;
+  }
+
+  // Cada bloco já é um mês só: dispensa a divisória de virada de mês.
+  .print-month .day--month-start {
+    border-left-width: 0;
+  }
+
+  :host {
+    --grid-day-width: 22px;
+    --grid-row-height: 15px;
+    --grid-day-width: 21px;
+    --grid-reg-width: 40px;
+    --grid-name-width: 120px;
+    --grid-office-width: 74px;
+    --grid-shift-width: 46px;
+  }
+
+  .grid-scroll {
+    padding-bottom: 0;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .grid {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+
+  .col-title {
+    font-size: 8pt;
+    letter-spacing: 0;
+  }
+
+  .col-tag {
+    font-size: 7pt;
+  }
+
+  .col-tag {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .grid__weekdays .day {
+    font-size: 6.5pt;
+    font-weight: 500;
+  }
+
+  thead th,
+  .col-fixed {
+    position: static;
+  }
+
+  th,
+  td {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,113 @@
+<!-- Cabeçalho de dias, reutilizado pela tabela da tela e pelos blocos da impressão. -->
+<ng-template #dayHeaders let-days let-withMonths="withMonths">
+  @if (withMonths) {
+    <tr class="grid__months">
+      <th class="col-fixed col-reg" scope="col"></th>
+      <th class="col-fixed col-name" scope="col"></th>
+      <th class="col-fixed col-shift" scope="col"></th>
+      <th class="col-fixed col-office" scope="col"></th>
+      @for (month of months(); track month.key) {
+        <th class="month" [attr.colspan]="month.length" scope="colgroup">{{ month.label }}</th>
+      }
+    </tr>
+  }
+  <tr class="grid__weekdays">
+    <th class="col-fixed col-reg col-title" rowspan="2" scope="col" title="Matrícula">Mat.</th>
+    <th class="col-fixed col-name col-title" rowspan="2" scope="col">Nome</th>
+    <th class="col-fixed col-shift col-title" rowspan="2" scope="col" title="Turno">Turno</th>
+    <th class="col-fixed col-office col-title" rowspan="2" scope="col" title="Cargo">Cargo</th>
+    @for (day of days; track day.key) {
+      <th
+        class="day"
+        [class.day--weekend]="day.weekend"
+        [class.day--month-start]="day.monthStart"
+        scope="col"
+      >
+        {{ day.weekday }}
+      </th>
+    }
+  </tr>
+  <tr class="grid__numbers">
+    @for (day of days; track day.key) {
+      <th
+        class="day day--number"
+        [class.day--weekend]="day.weekend"
+        [class.day--month-start]="day.monthStart"
+        scope="col"
+      >
+        {{ day.day }}
+      </th>
+    }
+  </tr>
+</ng-template>
+
+<ng-template #bodyRows let-days>
+  @for (row of sortedRows(); track row.registration) {
+    <tr>
+      <td class="col-fixed col-reg">{{ row.registration }}</td>
+      <th class="col-fixed col-name" scope="row" [title]="row.name">{{ row.name }}</th>
+      @let shift = shiftTone(row.shift);
+      <td
+        class="col-fixed col-shift col-tag"
+        [style.background]="shift.background"
+        [style.color]="shift.color"
+        [title]="row.shift"
+      >
+        {{ row.shift || '—' }}
+      </td>
+      @let office = officeTone(row.office);
+      <td
+        class="col-fixed col-office col-tag"
+        [style.background]="office.background"
+        [style.color]="office.color"
+        [title]="row.office"
+      >
+        {{ row.office || '—' }}
+      </td>
+      @for (day of days; track day.key) {
+        @let marked = mark(row.registration, day.key);
+        <td
+          class="cell"
+          [class.cell--weekend]="day.weekend"
+          [class.day--month-start]="day.monthStart"
+          [class.cell--on]="!!marked"
+          [class.cell--first]="marked?.first"
+          [class.cell--last]="marked?.last"
+        ></td>
+      }
+    </tr>
+  }
+</ng-template>
+
+@if (!printing()) {
+  <div class="grid-scroll">
+    <table class="grid">
+      <thead>
+        <ng-container
+          *ngTemplateOutlet="dayHeaders; context: { $implicit: days(), withMonths: showMonths() }"
+        />
+      </thead>
+      <tbody>
+        <ng-container *ngTemplateOutlet="bodyRows; context: { $implicit: days() }" />
+      </tbody>
+    </table>
+  </div>
+} @else {
+  @for (segment of segments(); track segment.key; let first = $first) {
+    <section class="print-month" [class.print-month--break]="!first">
+      @if (segments().length > 1) {
+        <h2 class="print-month__title">{{ segment.label }}</h2>
+      }
+      <table class="grid">
+        <thead>
+          <ng-container
+            *ngTemplateOutlet="dayHeaders; context: { $implicit: segment.days, withMonths: false }"
+          />
+        </thead>
+        <tbody>
+          <ng-container *ngTemplateOutlet="bodyRows; context: { $implicit: segment.days }" />
+        </tbody>
+      </table>
+    </section>
+  }
+}

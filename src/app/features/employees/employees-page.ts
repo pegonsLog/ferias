@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -32,6 +33,7 @@ const dateKey = (value: string) => {
 };
 
 const ACCESSORS: SortAccessors<Employee> = {
+  active: (row) => (row.active ? 0 : 1),
   name: (row) => row.name,
   registration: (row) => row.registration,
   office: (row) => row.office,
@@ -44,6 +46,7 @@ const ACCESSORS: SortAccessors<Employee> = {
   selector: 'app-employees-page',
   imports: [
     MatTableModule,
+    MatCheckboxModule,
     MatSortModule,
     MatPaginatorModule,
     MatFormFieldModule,
@@ -69,6 +72,7 @@ export class EmployeesPage {
   private readonly router = inject(Router);
 
   protected readonly columns = [
+    'active',
     'name',
     'registration',
     'office',
@@ -80,6 +84,11 @@ export class EmployeesPage {
   protected readonly pageSizes = [10, 25, 50, 100];
   protected readonly status = this.repository.status;
   protected readonly total = computed(() => this.repository.employees().length);
+  protected readonly inactiveCount = computed(
+    () => this.repository.employees().filter((employee) => !employee.active).length,
+  );
+  /** Funcionários com alteração de situação ainda sendo gravada. */
+  protected readonly pending = signal<ReadonlySet<string>>(new Set());
 
   protected readonly search = signal('');
   protected readonly sort = signal<SortState>({ active: 'name', direction: 'asc' });
@@ -142,6 +151,36 @@ export class EmployeesPage {
         ? ` ${result.vacationsUpdated} ${result.vacationsUpdated === 1 ? 'registro de férias foi atualizado' : 'registros de férias foram atualizados'}.`
         : '';
     this.notifications.success(`Funcionário atualizado com sucesso.${extra}`);
+  }
+
+  /**
+   * Ativa ou desativa o funcionário. Inativos saem da programação de férias, mas todos os dados
+   * (cadastro e férias) continuam no banco e voltam a aparecer ao reativar.
+   */
+  protected async setActive(employee: Employee, active: boolean, undo = true): Promise<void> {
+    if (this.pending().has(employee.id) || employee.active === active) return;
+    this.pending.update((ids) => new Set(ids).add(employee.id));
+    try {
+      await this.repository.setActive(employee.id, active);
+      if (!undo) return;
+      const snack = this.notifications.success(
+        active
+          ? `${employee.name} foi reativado.`
+          : `${employee.name} foi desativado e não aparecerá na programação de férias.`,
+        'Desfazer',
+      );
+      snack
+        .onAction()
+        .subscribe(() => void this.setActive({ ...employee, active }, !active, false));
+    } catch (error) {
+      this.notifications.error(describeError(error, 'Não foi possível alterar a situação.'));
+    } finally {
+      this.pending.update((ids) => {
+        const next = new Set(ids);
+        next.delete(employee.id);
+        return next;
+      });
+    }
   }
 
   protected viewVacations(employee: Employee): void {

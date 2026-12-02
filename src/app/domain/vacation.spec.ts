@@ -48,6 +48,7 @@ const employee: Employee = {
   shift: 'Manhã',
   admission: '10/01/2015',
   admission2: '',
+  active: true,
 };
 
 describe('vacation', () => {

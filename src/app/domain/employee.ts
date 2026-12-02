@@ -11,10 +11,15 @@ export interface Employee {
   readonly admission: string;
   /** Data da segunda admissão (readmissão). Vazio quando não houver. */
   readonly admission2: string;
+  /**
+   * Funcionário ativo. Inativos não aparecem na programação de férias, mas o cadastro e o
+   * histórico continuam no banco. Registros antigos, sem o campo, contam como ativos.
+   */
+  readonly active: boolean;
 }
 
-/** Campos gravados no Firestore. */
-export type EmployeeData = Omit<Employee, 'id'>;
+/** Campos editados no formulário (a situação ativo/inativo é alterada à parte). */
+export type EmployeeData = Omit<Employee, 'id' | 'active'>;
 
 /** Campos copiados para os registros de férias (desnormalizados). */
 export const EMPLOYEE_FIELDS_IN_VACATION = ['registration', 'name', 'office', 'admission'] as const;
@@ -51,5 +56,6 @@ export function employeeFromRecord(id: string, raw: Readonly<Record<string, unkn
     shift: text(raw['shift']),
     admission: normalizeDateText(raw['admission']),
     admission2: normalizeDateText(raw['admission2']),
+    active: raw['active'] !== false,
   };
 }

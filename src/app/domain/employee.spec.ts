@@ -32,7 +32,15 @@ describe('employee', () => {
       shift: '',
       admission: '01/02/2015',
       admission2: '',
+      active: true,
     });
+  });
+
+  it('employeeFromRecord: sem o campo conta como ativo; só `false` desativa', () => {
+    expect(employeeFromRecord('a', {}).active).toBe(true);
+    expect(employeeFromRecord('b', { active: true }).active).toBe(true);
+    expect(employeeFromRecord('c', { active: false }).active).toBe(false);
+    expect(employeeFromRecord('d', { active: null }).active).toBe(true);
   });
 
   it('vacationFieldsChanged só considera os dados copiados para as férias', () => {

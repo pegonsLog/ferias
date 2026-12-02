@@ -74,6 +74,7 @@ function employeeFromVacation(vacation: VacationEntry): Employee {
     admission: vacation.admission,
     shift: '',
     admission2: '',
+    active: true,
   };
 }
 

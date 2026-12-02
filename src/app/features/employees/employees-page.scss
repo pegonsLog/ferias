@@ -5,3 +5,17 @@
 mat-paginator {
   border-top: 1px solid var(--app-border);
 }
+
+.cell-check {
+  width: 1%;
+  white-space: nowrap;
+}
+
+// Funcionário inativo: linha esmaecida (a caixa de seleção continua com cor normal).
+.row--inactive td:not(.cell-check) {
+  color: var(--app-text-subtle);
+}
+
+.row--inactive .badge {
+  margin-left: 6px;
+}
