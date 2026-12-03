@@ -122,6 +122,42 @@ export class ScheduleGrid {
     scroller?.scrollBy({ top: rect.top - target, behavior: 'smooth' });
   }
 
+  /**
+   * Quantas pessoas da grade (respeitando os filtros) estão de férias em cada dia,
+   * separando marcadas e pendentes.
+   */
+  protected readonly dayTotals = computed(() => {
+    const totals = new Map<number, { total: number; pending: number }>();
+    const marks = this.marks();
+    for (const row of this.sortedRows()) {
+      const rowMarks = marks.get(row.registration.trim());
+      if (!rowMarks) continue;
+      for (const [key, mark] of rowMarks) {
+        const day = totals.get(key) ?? { total: 0, pending: 0 };
+        day.total++;
+        if (mark.pending) day.pending++;
+        totals.set(key, day);
+      }
+    }
+    return totals;
+  });
+
+  protected dayTotal(key: number): number {
+    return this.dayTotals().get(key)?.total ?? 0;
+  }
+
+  /** Dica da célula de total: "3 em férias: 2 marcadas, 1 pendente". */
+  protected dayTotalLabel(key: number): string | null {
+    const day = this.dayTotals().get(key);
+    if (!day) return null;
+    const marked = day.total - day.pending;
+    const parts = [
+      marked ? `${marked} ${marked === 1 ? 'marcada' : 'marcadas'}` : '',
+      day.pending ? `${day.pending} ${day.pending === 1 ? 'pendente' : 'pendentes'}` : '',
+    ].filter(Boolean);
+    return `${day.total} em férias: ${parts.join(', ')}`;
+  }
+
   protected mark(registration: string, key: number): CellMark | undefined {
     return this.marks().get(registration.trim())?.get(key);
   }

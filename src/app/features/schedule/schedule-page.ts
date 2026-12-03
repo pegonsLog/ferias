@@ -30,6 +30,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 
 import { EmployeeRepository } from '../../core/data/employee-repository';
+import { VacationPlanRepository } from '../../core/data/vacation-plan-repository';
 import {
   formatDate,
   inclusiveDays,
@@ -51,6 +52,7 @@ import {
   toIsoDate,
   yearRange,
 } from '../../domain/schedule';
+import { planSchedulePeriods } from '../../domain/vacation-plan';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { PageHeader } from '../../shared/ui/page-header';
 import { ScheduleGrid } from './schedule-grid';
@@ -165,11 +167,17 @@ export class SchedulePage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly employees = inject(EmployeeRepository);
+  private readonly plans = inject(VacationPlanRepository);
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
   private readonly grid = viewChild(ScheduleGrid);
 
   protected readonly maxDays = MAX_SCHEDULE_DAYS;
-  protected readonly status = this.employees.status;
+  protected readonly status = computed(() => {
+    const employees = this.employees.status();
+    const plans = this.plans.status();
+    if (employees === 'error' || plans === 'error') return 'error';
+    return employees === 'loading' || plans === 'loading' ? 'loading' : 'ready';
+  });
 
   /** Intervalo exibido: o da URL, se válido; senão, 3 meses a partir do mês atual. */
   protected readonly period = computed<Range>(() => {
@@ -236,6 +244,9 @@ export class SchedulePage {
     this.group('office', 'Cargos', this.officeOptions(), this.selectedOffices()),
   ]);
 
+  /** Períodos das marcações de férias, pintados na grade. */
+  protected readonly periods = computed(() => planSchedulePeriods(this.plans.plans()));
+
   /** Linhas exibidas na grade. */
   protected readonly rows = computed(() =>
     filterScheduleRows(this.allRows(), this.selectedShifts(), this.selectedOffices()),
@@ -279,28 +290,44 @@ export class SchedulePage {
   constructor() {
     this.restoreSavedFilters();
 
-    // URL -> campos (inclusive ao voltar/avançar no navegador).
+    // URL -> campos (inclusive ao voltar/avançar no navegador). O seletor de intervalo do
+    // Material avisa a troca de início e fim separadamente; esses avisos são ignorados para não
+    // gravar na URL um intervalo "misturado" (início novo com fim antigo).
     effect(() => {
       const { start, end } = this.period();
-      untracked(() => this.range.setValue({ start, end }, { emitEvent: false }));
+      untracked(() => {
+        this.syncing = true;
+        this.range.setValue({ start, end }, { emitEvent: false });
+        this.syncing = false;
+      });
     });
 
-    // Campos -> URL, somente quando o intervalo estiver completo e válido.
-    this.range.valueChanges.pipe(takeUntilDestroyed()).subscribe(({ start, end }) => {
-      if (!validRange(start ?? null, end ?? null)) return;
-      const current = this.period();
-      if (
-        toDayNumber(start!) === toDayNumber(current.start) &&
-        toDayNumber(end!) === toDayNumber(current.end)
-      ) {
-        return;
-      }
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: { inicio: toIsoDate(start!), fim: toIsoDate(end!) },
-        queryParamsHandling: 'merge',
-        replaceUrl: true,
-      });
+    // Campos -> URL, somente quando o intervalo estiver completo e válido. A leitura é feita
+    // depois que as duas pontas do intervalo terminam de atualizar.
+    this.range.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.syncing) return;
+      queueMicrotask(() => this.applyRange());
+    });
+  }
+
+  /** Indica que os campos estão sendo atualizados a partir da URL. */
+  private syncing = false;
+
+  private applyRange(): void {
+    const { start, end } = this.range.getRawValue();
+    if (!validRange(start ?? null, end ?? null)) return;
+    const current = this.period();
+    if (
+      toDayNumber(start!) === toDayNumber(current.start) &&
+      toDayNumber(end!) === toDayNumber(current.end)
+    ) {
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { inicio: toIsoDate(start!), fim: toIsoDate(end!) },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 
@@ -366,6 +393,7 @@ export class SchedulePage {
 
   protected reload(): void {
     this.employees.reload();
+    this.plans.reload();
   }
 
   private group(

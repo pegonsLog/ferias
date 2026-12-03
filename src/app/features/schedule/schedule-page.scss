@@ -48,6 +48,35 @@
   color: #dc2626;
 }
 
+// Indicação das cores dos períodos (também sai na impressão).
+.schedule__key {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 12px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.key {
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.key--marked {
+  background: #3b82f6;
+}
+
+.key--pending {
+  margin-left: 12px;
+  background: repeating-linear-gradient(135deg, #93c5fd 0, #93c5fd 3px, #bfdbfe 3px, #bfdbfe 6px);
+}
+
 .schedule__filters {
   margin: -8px 0 12px;
   font-size: 13px;

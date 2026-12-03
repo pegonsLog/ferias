@@ -1,0 +1,144 @@
+.list {
+  overflow: hidden;
+}
+
+.filter-year {
+  width: 120px !important;
+}
+
+.filter-registration {
+  width: 140px !important;
+}
+
+.filter-status {
+  width: 180px !important;
+}
+
+// Resumo clicável por situação.
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 0;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  font: inherit;
+  color: var(--app-text);
+  background: var(--app-surface);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--app-surface-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 1px;
+  }
+}
+
+.status-chip--active {
+  border-color: var(--mat-sys-primary);
+  box-shadow: 0 0 0 1px var(--mat-sys-primary);
+}
+
+.status-chips__hint {
+  margin-left: 4px;
+  font-size: 13px;
+}
+
+.cell-periods {
+  min-width: 240px;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  font-size: 13px;
+}
+
+.cell-name {
+  min-width: 190px;
+}
+
+.cell-acquisition {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.btn-register {
+  color: var(--mat-sys-primary);
+}
+
+// Impressão: cabeçalho e rodapé só no papel.
+.print-only {
+  display: none;
+}
+
+@media print {
+  .print-only {
+    display: block;
+  }
+
+  .print-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #0f172a;
+  }
+
+  .print-header__company {
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .print-header__title {
+    margin-top: 2px;
+    font-size: 15pt;
+    text-transform: uppercase;
+  }
+
+  .print-header__filters {
+    font-size: 9pt;
+    color: #475569;
+  }
+
+  .print-footer {
+    margin-top: 12px;
+    font-size: 8pt;
+    text-align: right;
+    color: #475569;
+  }
+
+  .list {
+    overflow: visible;
+  }
+
+  .data-table {
+    font-size: 9pt;
+  }
+
+  .data-table .mat-mdc-cell,
+  .data-table .mat-mdc-header-cell {
+    padding: 0 6px;
+  }
+
+  .data-table .mat-mdc-row,
+  .data-table .mat-mdc-header-row {
+    height: 26px;
+  }
+
+  .badge {
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

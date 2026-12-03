@@ -1,14 +1,11 @@
+import { SchedulePeriod } from '../../domain/schedule';
 import { TestBed } from '@angular/core/testing';
 
 import { ScheduleGrid } from './schedule-grid';
 
 const d = (year: number, month: number, day: number) => new Date(year, month - 1, day);
 
-async function render(
-  start: Date,
-  end: Date,
-  periods = [] as { registration: string; start: Date; end: Date }[],
-) {
+async function render(start: Date, end: Date, periods: SchedulePeriod[] = []) {
   const fixture = TestBed.createComponent(ScheduleGrid);
   fixture.componentRef.setInput('rows', [
     { registration: '63', name: 'Florindo Peroni Filho', office: 'Fiscal', shift: 'Manhã' },
@@ -113,6 +110,20 @@ describe('ScheduleGrid', () => {
     await fixture.whenStable();
     expect(el.querySelectorAll('tbody tr')).toHaveLength(1);
     expect(colorOfColetor()).toBe(before);
+  });
+
+  it('totaliza por dia as pessoas em férias (marcadas e pendentes)', async () => {
+    const el = await render(d(2027, 8, 1), d(2027, 8, 10), [
+      { registration: '63', start: d(2027, 8, 2), end: d(2027, 8, 5) },
+      { registration: '722', start: d(2027, 8, 4), end: d(2027, 8, 6), pending: true },
+    ]);
+    const totals = [...el.querySelectorAll('.grid__totals .total')].map((cell) =>
+      cell.textContent!.trim(),
+    );
+    expect(totals).toEqual(['', '1', '1', '2', '2', '1', '', '', '', '']);
+    const fourth = el.querySelectorAll('.grid__totals .total')[3] as HTMLElement;
+    expect(fourth.title).toBe('2 em férias: 1 marcada, 1 pendente');
+    expect(el.querySelector('.grid__totals .col-totals')!.textContent!.trim()).toBe('Em férias');
   });
 
   it('colore o período do funcionário como barra contínua', async () => {

@@ -160,6 +160,10 @@
     @if (filterSummary()) {
       <p class="schedule__filters">{{ filterSummary() }}</p>
     }
+    <p class="schedule__key" aria-hidden="true">
+      <span class="key key--marked"></span> Férias marcadas
+      <span class="key key--pending"></span> Marcação pendente
+    </p>
 
     @if (status() === 'error') {
       <app-empty-state
@@ -196,6 +200,7 @@
       <app-schedule-grid
         [rows]="rows()"
         [colorRows]="allRows()"
+        [periods]="periods()"
         [start]="period().start"
         [end]="period().end"
       />

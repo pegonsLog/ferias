@@ -21,4 +21,6 @@ export const COLLECTIONS = {
   users: 'users',
   employees: 'employees',
   vacations: 'vacations',
+  /** Marcação de férias (escolha dos períodos por funcionário e ano). */
+  vacationPlans: 'vacationPlans',
 } as const;

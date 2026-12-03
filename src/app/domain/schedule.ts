@@ -188,12 +188,20 @@ export interface SchedulePeriod {
   readonly registration: string;
   readonly start: Date;
   readonly end: Date;
+  /** Período ainda não confirmado (pintado em tom mais claro). */
+  readonly pending?: boolean;
+  /** Descrição exibida ao passar o mouse (ex.: "1º período · Marcado"). */
+  readonly label?: string;
 }
 
 /** Estado de uma célula colorida, para desenhar o período como uma barra contínua. */
 export interface CellMark {
   readonly first: boolean;
   readonly last: boolean;
+  /** Só há períodos pendentes neste dia (um período confirmado prevalece). */
+  readonly pending: boolean;
+  /** Descrições dos períodos que cobrem o dia. */
+  readonly label: string;
 }
 
 /** Colunas do intervalo fechado [início, fim], limitado a `MAX_SCHEDULE_DAYS`. */
@@ -313,21 +321,35 @@ export function coverage(
   const first = days[0].key;
   const last = days[days.length - 1].key;
 
-  const covered = new Map<string, Set<number>>();
+  interface DayInfo {
+    confirmed: boolean;
+    labels: string[];
+  }
+  const covered = new Map<string, Map<number, DayInfo>>();
   for (const period of periods) {
     const from = Math.max(toDayNumber(period.start), first);
     const to = Math.min(toDayNumber(period.end), last);
     if (from > to) continue;
     const registration = period.registration.trim();
-    let set = covered.get(registration);
-    if (!set) covered.set(registration, (set = new Set()));
-    for (let key = from; key <= to; key++) set.add(key);
+    let dayMap = covered.get(registration);
+    if (!dayMap) covered.set(registration, (dayMap = new Map()));
+    for (let key = from; key <= to; key++) {
+      let info = dayMap.get(key);
+      if (!info) dayMap.set(key, (info = { confirmed: false, labels: [] }));
+      if (!period.pending) info.confirmed = true;
+      if (period.label && !info.labels.includes(period.label)) info.labels.push(period.label);
+    }
   }
 
-  for (const [registration, set] of covered) {
+  for (const [registration, dayMap] of covered) {
     const marks = new Map<number, CellMark>();
-    for (const key of set) {
-      marks.set(key, { first: !set.has(key - 1), last: !set.has(key + 1) });
+    for (const [key, info] of dayMap) {
+      marks.set(key, {
+        first: !dayMap.has(key - 1),
+        last: !dayMap.has(key + 1),
+        pending: !info.confirmed,
+        label: info.labels.join(' · '),
+      });
     }
     result.set(registration, marks);
   }

@@ -23,8 +23,6 @@
   overflow: auto;
   // Quase a tela inteira: ao rolar a página até a grade, ela ocupa o espaço visível.
   max-height: calc(100vh - 200px);
-  // Vão entre a última linha e a barra de rolagem horizontal.
-  padding-bottom: 30px;
   border: 1px solid var(--grid-line);
   border-radius: 10px;
 }
@@ -218,9 +216,61 @@ thead .col-name.col-title {
   border-right-color: var(--grid-line);
 }
 
+// Período de marcação ainda pendente: azul claro listrado.
+.cell--pending {
+  background: repeating-linear-gradient(135deg, #93c5fd 0, #93c5fd 4px, #bfdbfe 4px, #bfdbfe 8px);
+  border-right-color: #93c5fd;
+}
+
+.cell--pending.cell--last {
+  border-right-color: var(--grid-line);
+}
+
+.cell--on {
+  cursor: help;
+}
+
 tbody tr:hover .col-reg,
 tbody tr:hover .col-name {
   background: #eef2ff;
+}
+
+// Linha de totalização fixa no pé da área de rolagem.
+.grid__totals th,
+.grid__totals td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  height: calc(var(--grid-row-height) + 4px);
+  font-weight: 700;
+  text-align: center;
+  background: #e2e8f0;
+  border-top: 2px solid #94a3b8;
+  // Vão entre a totalização e a barra de rolagem horizontal. Fica dentro da própria linha
+  // fixa (e não como padding da área de rolagem) para que nenhuma linha apareça por baixo.
+  border-bottom: 30px solid var(--app-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid__totals .col-totals {
+  left: 0;
+  z-index: 3;
+  padding: 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+  border-right: 2px solid #94a3b8;
+}
+
+.grid__totals .day--weekend {
+  background: var(--grid-weekend-header);
+}
+
+.total--some {
+  color: #1e3a8a;
+  background: #bfdbfe !important;
+  cursor: help;
 }
 
 @media print {
@@ -276,8 +326,11 @@ tbody tr:hover .col-name {
   }
 
   thead th,
-  .col-fixed {
+  .col-fixed,
+  .grid__totals th,
+  .grid__totals td {
     position: static;
+    border-bottom: 1px solid var(--grid-line);
   }
 
   th,

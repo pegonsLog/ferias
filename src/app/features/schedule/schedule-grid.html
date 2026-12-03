@@ -73,10 +73,31 @@
           [class.cell--on]="!!marked"
           [class.cell--first]="marked?.first"
           [class.cell--last]="marked?.last"
+          [class.cell--pending]="marked?.pending"
+          [attr.title]="marked?.label || null"
         ></td>
       }
     </tr>
   }
+</ng-template>
+
+<!-- Totalização: quantas pessoas estão de férias em cada dia. -->
+<ng-template #totalsRow let-days>
+  <tr class="grid__totals">
+    <th class="col-fixed col-totals" colspan="4" scope="row">Em férias</th>
+    @for (day of days; track day.key) {
+      @let total = dayTotal(day.key);
+      <td
+        class="total"
+        [class.day--weekend]="day.weekend"
+        [class.day--month-start]="day.monthStart"
+        [class.total--some]="total > 0"
+        [attr.title]="dayTotalLabel(day.key)"
+      >
+        {{ total || '' }}
+      </td>
+    }
+  </tr>
 </ng-template>
 
 @if (!printing()) {
@@ -90,6 +111,9 @@
       <tbody>
         <ng-container *ngTemplateOutlet="bodyRows; context: { $implicit: days() }" />
       </tbody>
+      <tfoot>
+        <ng-container *ngTemplateOutlet="totalsRow; context: { $implicit: days() }" />
+      </tfoot>
     </table>
   </div>
 } @else {
@@ -107,6 +131,9 @@
         <tbody>
           <ng-container *ngTemplateOutlet="bodyRows; context: { $implicit: segment.days }" />
         </tbody>
+        <tfoot>
+          <ng-container *ngTemplateOutlet="totalsRow; context: { $implicit: segment.days }" />
+        </tfoot>
       </table>
     </section>
   }

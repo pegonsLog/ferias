@@ -108,9 +108,38 @@ describe('schedule', () => {
 
     const m722 = marks.get('722')!;
     const key = (day: number) => days[day - 1].key;
-    expect(m722.get(key(16))).toEqual({ first: true, last: false });
-    expect(m722.get(key(20))).toEqual({ first: false, last: false });
-    expect(m722.get(key(25))).toEqual({ first: false, last: true });
+    expect(m722.get(key(16))).toMatchObject({ first: true, last: false });
+    expect(m722.get(key(20))).toMatchObject({ first: false, last: false });
+    expect(m722.get(key(25))).toMatchObject({ first: false, last: true });
+  });
+
+  it('coverage separa pendente de confirmado (confirmado prevalece) e junta as descrições', () => {
+    const days = scheduleDays(d(2027, 8, 1), d(2027, 8, 31));
+    const marks = coverage(
+      [
+        {
+          registration: '1',
+          start: d(2027, 8, 1),
+          end: d(2027, 8, 5),
+          pending: true,
+          label: '1º período · Pendente',
+        },
+        {
+          registration: '1',
+          start: d(2027, 8, 5),
+          end: d(2027, 8, 6),
+          label: '2º período · Marcado',
+        },
+      ],
+      days,
+    ).get('1')!;
+    const at = (day: number) => marks.get(days[day - 1].key)!;
+    expect(at(1)).toMatchObject({ pending: true, label: '1º período · Pendente' });
+    expect(at(5)).toMatchObject({
+      pending: false,
+      label: '1º período · Pendente · 2º período · Marcado',
+    });
+    expect(at(6)).toMatchObject({ pending: false, last: true });
   });
 
   it('categoryColors dá uma cor por valor, sem diferenciar maiúsculas/acentos', () => {

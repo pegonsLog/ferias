@@ -66,6 +66,13 @@ export const routes: Routes = [
           import('./features/reports/monthly-report-page').then((m) => m.MonthlyReportPage),
       },
       {
+        path: 'marcacoes',
+        title: 'Marcação de férias',
+        data: { section: 'Impressão' },
+        loadComponent: () =>
+          import('./features/vacation-plans/plans-page').then((m) => m.PlansPage),
+      },
+      {
         path: 'relatorios/programacao',
         title: 'Programação de férias',
         data: { section: 'Impressão' },
