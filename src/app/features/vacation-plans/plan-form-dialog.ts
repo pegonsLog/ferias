@@ -24,7 +24,7 @@ import { map, startWith } from 'rxjs';
 import { EmployeeRepository } from '../../core/data/employee-repository';
 import { VacationPlanRepository } from '../../core/data/vacation-plan-repository';
 import { describeError } from '../../core/errors';
-import { formatDate, formatDayCount, parseDate, toDayNumber, today } from '../../domain/dates';
+import { formatDate, formatDayCount, parseDate, today } from '../../domain/dates';
 import { Employee, employeeLabel, filterByNameOrRegistration } from '../../domain/employee';
 import {
   MAX_PERIODS,
@@ -37,7 +37,7 @@ import {
   periodDays,
   periodIssues,
   planYears,
-  suggestedAcquisitionEnd,
+  acquisitionYears,
 } from '../../domain/vacation-plan';
 import { guardDialogClose } from '../../shared/ui/dialog-guard';
 import { NotificationService } from '../../shared/ui/notification-service';
@@ -79,8 +79,8 @@ interface PlanFormValue {
   readonly markedAt: Date | null;
   readonly year: number;
   readonly employee: EmployeeValue;
-  readonly acquisitionStart: Date | null;
-  readonly acquisitionEnd: Date | null;
+  readonly acquisitionStart: number | null;
+  readonly acquisitionEnd: number | null;
   readonly advance13: boolean;
   readonly sellThird: boolean;
   readonly installmentDiscount: boolean;
@@ -128,6 +128,11 @@ export class PlanFormDialog {
   protected readonly minDate = new Date(1950, 0, 1);
   protected readonly maxDate = new Date(2100, 11, 31);
   protected readonly years = planYears(this.planRepository.plans(), today());
+  protected readonly acquisitionYears = acquisitionYears(
+    today(),
+    this.plan?.acquisitionStart ?? 0,
+    this.plan?.acquisitionEnd ?? 0,
+  );
   protected readonly saving = signal(false);
   protected readonly formatDayCount = formatDayCount;
   protected readonly yesNo = [
@@ -154,12 +159,12 @@ export class PlanFormDialog {
         Validators.required,
         employeeSelected,
       ]),
-      acquisitionStart: this.fb.control<Date | null>(
-        parseDate(this.plan?.acquisitionStart),
+      acquisitionStart: this.fb.control<number | null>(
+        this.plan?.acquisitionStart || null,
         Validators.required,
       ),
-      acquisitionEnd: this.fb.control<Date | null>(
-        parseDate(this.plan?.acquisitionEnd),
+      acquisitionEnd: this.fb.control<number | null>(
+        this.plan?.acquisitionEnd || null,
         Validators.required,
       ),
       advance13: this.fb.control(this.plan?.advance13 ?? false),
@@ -220,13 +225,10 @@ export class PlanFormDialog {
       .subscribe((start) => {
         const endControl = this.form.controls.acquisitionEnd;
         const end = endControl.value;
-        const untouched =
-          !end ||
-          (this.autoAcquisitionEnd !== null && toDayNumber(end) === this.autoAcquisitionEnd);
+        const untouched = !end || end === this.autoAcquisitionEnd;
         if (!start || !untouched) return;
-        const suggested = suggestedAcquisitionEnd(start);
-        this.autoAcquisitionEnd = toDayNumber(suggested);
-        endControl.setValue(suggested);
+        this.autoAcquisitionEnd = start + 1;
+        endControl.setValue(start + 1);
       });
   }
 
@@ -242,7 +244,7 @@ export class PlanFormDialog {
     return '';
   }
 
-  protected dateError(name: 'markedAt' | 'acquisitionStart' | 'acquisitionEnd'): string {
+  protected dateError(name: 'markedAt'): string {
     const control = this.form.controls[name];
     if (control.hasError('matDatepickerParse')) return 'Data inválida. Use dd/mm/aaaa.';
     if (control.hasError('matDatepickerMin') || control.hasError('matDatepickerMax')) {
@@ -279,8 +281,8 @@ export class PlanFormDialog {
       year: value.year,
       registration: employee.registration,
       name: employee.name,
-      acquisitionStart: formatDate(value.acquisitionStart),
-      acquisitionEnd: formatDate(value.acquisitionEnd),
+      acquisitionStart: value.acquisitionStart ?? 0,
+      acquisitionEnd: value.acquisitionEnd ?? 0,
       advance13: value.advance13,
       sellThird: value.sellThird,
       installmentDiscount: value.installmentDiscount,
@@ -346,9 +348,9 @@ export class PlanFormDialog {
     if (
       value.acquisitionStart &&
       value.acquisitionEnd &&
-      toDayNumber(value.acquisitionEnd) < toDayNumber(value.acquisitionStart)
+      value.acquisitionEnd < value.acquisitionStart
     ) {
-      issues.push('O fim do período aquisitivo deve ser posterior ao início.');
+      issues.push('O ano final do período aquisitivo não pode ser anterior ao inicial.');
     }
 
     const employee = value.employee;

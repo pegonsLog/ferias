@@ -10,7 +10,7 @@ import {
   planSchedulePeriods,
   planToRecord,
   planYears,
-  suggestedAcquisitionEnd,
+  acquisitionYears,
   totalPlanDays,
 } from './vacation-plan';
 
@@ -23,8 +23,8 @@ function plan(overrides: Partial<VacationPlan> = {}): VacationPlan {
     year: 2027,
     registration: '63',
     name: 'Florindo',
-    acquisitionStart: '01/03/2026',
-    acquisitionEnd: '28/02/2027',
+    acquisitionStart: 2026,
+    acquisitionEnd: 2027,
     advance13: false,
     sellThird: false,
     installmentDiscount: false,
@@ -73,9 +73,19 @@ describe('vacation plan', () => {
     expect(read.periods).toHaveLength(3);
   });
 
-  it('sugere o fim do período aquisitivo (um ano menos um dia)', () => {
-    expect(suggestedAcquisitionEnd(d(2026, 3, 1))).toEqual(d(2027, 2, 28));
-    expect(suggestedAcquisitionEnd(d(2027, 3, 1))).toEqual(d(2028, 2, 29));
+  it('lê o período aquisitivo como ano, inclusive nas marcações antigas com data', () => {
+    const read = planFromRecord('x', { acquisitionStart: '01/03/2026', acquisitionEnd: 2027 });
+    expect(read.acquisitionStart).toBe(2026);
+    expect(read.acquisitionEnd).toBe(2027);
+    expect(planFromRecord('x', {}).acquisitionStart).toBe(0);
+  });
+
+  it('oferece anos para o período aquisitivo, incluindo os já gravados', () => {
+    const years = acquisitionYears(d(2026, 5, 1), 2001);
+    expect(years[0]).toBe(2027);
+    expect(years).toContain(2016);
+    expect(years).not.toContain(2015);
+    expect(years.at(-1)).toBe(2001);
   });
 
   describe('periodIssues', () => {

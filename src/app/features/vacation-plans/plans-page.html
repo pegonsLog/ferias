@@ -183,8 +183,7 @@
             <th mat-header-cell *matHeaderCellDef>Aquisitivo</th>
             <td mat-cell *matCellDef="let row" class="nowrap cell-acquisition">
               @if (row.plan?.acquisitionStart) {
-                {{ row.plan.acquisitionStart }}
-                <span class="cell-sub">a {{ row.plan.acquisitionEnd }}</span>
+                {{ row.plan.acquisitionStart }}/{{ row.plan.acquisitionEnd }}
               } @else {
                 —
               }

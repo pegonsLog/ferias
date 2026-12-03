@@ -1,11 +1,4 @@
-import {
-  addDays,
-  formatDate,
-  inclusiveDays,
-  normalizeDateText,
-  parseDate,
-  toDayNumber,
-} from './dates';
+import { formatDate, inclusiveDays, normalizeDateText, parseDate, toDayNumber } from './dates';
 import { Employee } from './employee';
 import { SchedulePeriod } from './schedule';
 import { compareText, matchesSearch } from './text';
@@ -44,8 +37,10 @@ export interface VacationPlan {
   readonly registration: string;
   /** Copiado do funcionário para listagens e impressão. */
   readonly name: string;
-  readonly acquisitionStart: string;
-  readonly acquisitionEnd: string;
+  /** Ano de início do período aquisitivo (0 = não informado). */
+  readonly acquisitionStart: number;
+  /** Ano de fim do período aquisitivo (0 = não informado). */
+  readonly acquisitionEnd: number;
   /** Adiantamento do 13º. */
   readonly advance13: boolean;
   /** Vender 1/3 (abono pecuniário). */
@@ -71,6 +66,15 @@ function flag(value: unknown): boolean {
   return value === true || text(value).toLowerCase() === 'sim';
 }
 
+/**
+ * Ano do período aquisitivo. Aceita o número gravado hoje e também as primeiras marcações,
+ * que guardavam a data completa (`dd/MM/yyyy`): nesse caso vale o ano da data.
+ */
+function acquisitionYear(value: unknown): number {
+  const match = /(\d{4})\s*$/.exec(text(value));
+  return match ? Number(match[1]) : 0;
+}
+
 /** Converte um documento do Firestore em `VacationPlan`, tolerando campos ausentes. */
 export function planFromRecord(id: string, raw: Readonly<Record<string, unknown>>): VacationPlan {
   const year = Number(raw['year']);
@@ -87,8 +91,8 @@ export function planFromRecord(id: string, raw: Readonly<Record<string, unknown>
     year: Number.isInteger(year) ? year : 0,
     registration: text(raw['registration']),
     name: text(raw['name']),
-    acquisitionStart: normalizeDateText(raw['acquisitionStart']),
-    acquisitionEnd: normalizeDateText(raw['acquisitionEnd']),
+    acquisitionStart: acquisitionYear(raw['acquisitionStart']),
+    acquisitionEnd: acquisitionYear(raw['acquisitionEnd']),
     advance13: flag(raw['advance13']),
     sellThird: flag(raw['sellThird']),
     installmentDiscount: flag(raw['installmentDiscount']),
@@ -121,9 +125,16 @@ export function planToRecord(data: VacationPlanData): Record<string, string | nu
   return record;
 }
 
-/** Fim do período aquisitivo sugerido: um ano depois do início, menos um dia. */
-export function suggestedAcquisitionEnd(start: Date): Date {
-  return addDays(new Date(start.getFullYear() + 1, start.getMonth(), start.getDate()), -1);
+/**
+ * Anos oferecidos para o período aquisitivo: de 10 anos antes a 1 ano depois da referência,
+ * mais os anos já gravados (em ordem decrescente).
+ */
+export function acquisitionYears(reference: Date, ...extra: readonly number[]): number[] {
+  const year = reference.getFullYear();
+  const years = new Set<number>();
+  for (let y = year - 10; y <= year + 1; y++) years.add(y);
+  for (const y of extra) if (y) years.add(y);
+  return [...years].sort((a, b) => b - a);
 }
 
 /** Período digitado no formulário. */

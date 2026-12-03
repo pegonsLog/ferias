@@ -76,33 +76,23 @@
 
       <mat-form-field>
         <mat-label>Início do período aquisitivo</mat-label>
-        <input
-          matInput
-          formControlName="acquisitionStart"
-          [matDatepicker]="acqStartPicker"
-          [min]="minDate"
-          [max]="maxDate"
-          placeholder="dd/mm/aaaa"
-        />
-        <mat-datepicker-toggle matIconSuffix [for]="acqStartPicker" />
-        <mat-datepicker #acqStartPicker />
-        <mat-error>{{ dateError('acquisitionStart') }}</mat-error>
+        <mat-select formControlName="acquisitionStart">
+          @for (year of acquisitionYears; track year) {
+            <mat-option [value]="year">{{ year }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Informe o ano.</mat-error>
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Fim do período aquisitivo</mat-label>
-        <input
-          matInput
-          formControlName="acquisitionEnd"
-          [matDatepicker]="acqEndPicker"
-          [min]="minDate"
-          [max]="maxDate"
-          placeholder="dd/mm/aaaa"
-        />
-        <mat-datepicker-toggle matIconSuffix [for]="acqEndPicker" />
-        <mat-datepicker #acqEndPicker />
+        <mat-select formControlName="acquisitionEnd">
+          @for (year of acquisitionYears; track year) {
+            <mat-option [value]="year">{{ year }}</mat-option>
+          }
+        </mat-select>
         <mat-hint>Preenchido automaticamente; pode ser alterado</mat-hint>
-        <mat-error>{{ dateError('acquisitionEnd') }}</mat-error>
+        <mat-error>Informe o ano.</mat-error>
       </mat-form-field>
     </div>
 
