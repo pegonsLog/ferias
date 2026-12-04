@@ -9,7 +9,7 @@
 .sheet {
   display: flex;
   flex-direction: column;
-  gap: 5mm;
+  gap: 4mm;
 }
 
 .sheet__header {
@@ -157,7 +157,7 @@ th {
 
 .periods th,
 .periods td {
-  height: 12mm;
+  height: 10.5mm;
 }
 
 .periods thead th {
@@ -187,6 +187,17 @@ th {
     #cbd5e1 calc(7mm - 1px),
     #cbd5e1 7mm
   );
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+// Aviso sobre o registro no Meu RH, que é o controle oficial das férias.
+.sheet__notice {
+  margin: 0;
+  padding: 2.5mm 3.5mm;
+  border-left: 3px solid #0f172a;
+  font-size: 9.5pt;
+  background: #f1f5f9;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
