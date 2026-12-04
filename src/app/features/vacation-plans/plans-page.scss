@@ -142,3 +142,18 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+// Formulários para preencher à caneta: no papel, substituem a lista.
+@media print {
+  .page--sheets .print-sheet {
+    display: none !important;
+  }
+
+  .plan-sheets__page {
+    break-after: page;
+  }
+
+  .plan-sheets__page:last-child {
+    break-after: auto;
+  }
+}

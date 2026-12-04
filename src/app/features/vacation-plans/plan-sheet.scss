@@ -1,0 +1,248 @@
+// Folha A4 em retrato (margens de 12mm do estilo global de impressão).
+:host {
+  display: block;
+  color: #0f172a;
+  font-size: 10.5pt;
+  line-height: 1.35;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+}
+
+.sheet__header {
+  padding-bottom: 3mm;
+  border-bottom: 2px solid #0f172a;
+}
+
+.sheet__company {
+  margin: 0;
+  font-size: 9pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.sheet__title {
+  margin: 1mm 0 0;
+  font-size: 17pt;
+  text-transform: uppercase;
+}
+
+.sheet__heading {
+  margin: 0 0 2mm;
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  small {
+    font-size: 8.5pt;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #475569;
+  }
+}
+
+.sheet__row {
+  display: flex;
+  gap: 20mm;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #64748b;
+  padding: 0 3mm;
+  height: 9mm;
+  text-align: left;
+}
+
+th {
+  font-size: 8.5pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #334155;
+  background: #f1f5f9;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.info th {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.info__reg {
+  width: 22mm;
+}
+
+.info__name {
+  font-weight: 700;
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: 3mm;
+  margin: 0;
+  height: 8mm;
+}
+
+.line__sep {
+  padding-bottom: 1mm;
+}
+
+// Espaços para escrever à mão.
+.blank {
+  display: inline-block;
+  height: 6mm;
+  border-bottom: 1px solid #0f172a;
+  vertical-align: bottom;
+}
+
+.blank--dd {
+  width: 9mm;
+}
+
+.blank--yyyy {
+  width: 16mm;
+}
+
+.blank--days {
+  width: 14mm;
+}
+
+.blank--name {
+  width: 45mm;
+}
+
+.date {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1mm;
+  white-space: nowrap;
+}
+
+.choices td {
+  height: 10mm;
+}
+
+.choices__label {
+  font-weight: 500;
+}
+
+.choices__box {
+  width: 24mm;
+  white-space: nowrap;
+}
+
+.box {
+  display: inline-block;
+  width: 4.5mm;
+  height: 4.5mm;
+  margin-right: 1.5mm;
+  border: 1.5px solid #0f172a;
+  border-radius: 1px;
+  vertical-align: -1mm;
+}
+
+.periods th,
+.periods td {
+  height: 12mm;
+}
+
+.periods thead th {
+  height: 8mm;
+  text-align: center;
+}
+
+.periods tbody th {
+  width: 28mm;
+}
+
+.periods td {
+  text-align: center;
+}
+
+.periods td:last-child {
+  width: 24mm;
+}
+
+.notes {
+  height: 21mm;
+  border: 1px solid #64748b;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(7mm - 1px),
+    #cbd5e1 calc(7mm - 1px),
+    #cbd5e1 7mm
+  );
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.sheet__signatures {
+  display: flex;
+  gap: 15mm;
+  margin-top: 4mm;
+}
+
+.signature {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.5mm;
+  font-size: 9pt;
+  color: #475569;
+}
+
+.signature--date {
+  flex: 0 0 50mm;
+}
+
+.signature__line {
+  display: block;
+  height: 10mm;
+  border-bottom: 1px solid #0f172a;
+}
+
+// A data da assinatura já vem com as barras; dispensa a linha cheia.
+.signature__line--date {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: none;
+}
+
+.sheet__office {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5mm;
+  white-space: nowrap;
+  padding-top: 3mm;
+  border-top: 1px dashed #94a3b8;
+  font-size: 8.5pt;
+  color: #475569;
+
+  .blank {
+    height: 5mm;
+  }
+}
+
+.sheet__office-gap {
+  width: 3mm;
+}
+
+.sheet__office .blank--name {
+  flex: 1;
+  width: auto;
+}

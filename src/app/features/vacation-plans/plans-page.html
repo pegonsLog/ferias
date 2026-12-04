@@ -1,7 +1,7 @@
-<div class="page">
+<div class="page" [class.page--sheets]="sheets().length > 0">
   <app-page-header
     class="no-print"
-    heading="Marcação de férias"
+    heading="Previsão de férias"
     description="Períodos escolhidos por cada funcionário e quem ainda não entregou a marcação."
   >
     <button
@@ -12,6 +12,16 @@
     >
       <mat-icon>print</mat-icon>
       Imprimir lista
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      matTooltip="Um formulário em branco por funcionário da lista, conforme o ano e os filtros, para preencher à caneta"
+      (click)="printSheets()"
+      [disabled]="loading() || rows().length === 0"
+    >
+      <mat-icon>description</mat-icon>
+      Imprimir formulários ({{ rows().length }})
     </button>
     <button mat-flat-button type="button" (click)="create()">
       <mat-icon>add</mat-icon>
@@ -98,7 +108,7 @@
 
     <header class="print-only print-header">
       <p class="print-header__company">GARBO · Controle de Férias</p>
-      <h1 class="print-header__title">Marcação de férias {{ year() }}</h1>
+      <h1 class="print-header__title">Previsão de férias {{ year() }}</h1>
       @if (printFilters()) {
         <p class="print-header__filters">{{ printFilters() }}</p>
       }
@@ -218,6 +228,15 @@
               <span class="visually-hidden">Ações</span>
             </th>
             <td mat-cell *matCellDef="let row" class="cell-actions no-print">
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Imprimir formulário para preencher"
+                [attr.aria-label]="'Imprimir formulário de ' + row.name"
+                (click)="printSheets([row])"
+              >
+                <mat-icon>description</mat-icon>
+              </button>
               @if (row.plan) {
                 <button
                   mat-icon-button
@@ -264,4 +283,12 @@
       {{ issuedAt() | date: 'dd/MM/yyyy HH:mm' }}
     </footer>
   </article>
+
+  @if (sheets().length) {
+    <div class="plan-sheets print-only">
+      @for (sheet of sheets(); track $index) {
+        <app-plan-sheet class="plan-sheets__page" [employee]="sheet" [year]="year()" />
+      }
+    </div>
+  }
 </div>

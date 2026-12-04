@@ -1,0 +1,116 @@
+<ng-template #date>
+  <span class="date"
+    ><span class="blank blank--dd"></span>/<span class="blank blank--dd"></span>/<span
+      class="blank blank--yyyy"
+    ></span
+  ></span>
+</ng-template>
+
+<article class="sheet">
+  <header class="sheet__header">
+    <p class="sheet__company">GARBO · Controle de Férias</p>
+    <h1 class="sheet__title">Previsão de férias {{ year() }}</h1>
+  </header>
+
+  <section class="sheet__section">
+    <h2 class="sheet__heading">Funcionário</h2>
+    <table class="info">
+      <tr>
+        <th>Matrícula</th>
+        <td class="info__reg">{{ employee().registration }}</td>
+        <th>Nome</th>
+        <td colspan="3" class="info__name">{{ employee().name }}</td>
+      </tr>
+      <tr>
+        <th>Cargo</th>
+        <td>{{ employee().office || '' }}</td>
+        <th>Turno</th>
+        <td>{{ employee().shift || '' }}</td>
+        <th>Admissão</th>
+        <td>{{ employee().admission || '' }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="sheet__section sheet__row">
+    <div>
+      <h2 class="sheet__heading">Período aquisitivo</h2>
+      <p class="line">
+        <span class="blank blank--yyyy"></span>
+        <span class="line__sep">a</span>
+        <span class="blank blank--yyyy"></span>
+      </p>
+    </div>
+    <div>
+      <h2 class="sheet__heading">Data da marcação</h2>
+      <p class="line"><ng-container *ngTemplateOutlet="date" /></p>
+    </div>
+  </section>
+
+  <section class="sheet__section">
+    <h2 class="sheet__heading">Opções <small>(marque uma resposta em cada linha)</small></h2>
+    <table class="choices">
+      @for (choice of choices; track choice) {
+        <tr>
+          <td class="choices__label">{{ choice }}</td>
+          <td class="choices__box"><span class="box"></span> Sim</td>
+          <td class="choices__box"><span class="box"></span> Não</td>
+        </tr>
+      }
+    </table>
+  </section>
+
+  <section class="sheet__section">
+    <h2 class="sheet__heading">
+      Períodos de gozo
+      <small>(até 3 períodos; o 1º é obrigatório, o 2º e o 3º são opcionais)</small>
+    </h2>
+    <table class="periods">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Início</th>
+          <th>Término</th>
+          <th>Dias</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (period of periods; track period) {
+          <tr>
+            <th scope="row">{{ period }}</th>
+            <td><ng-container *ngTemplateOutlet="date" /></td>
+            <td><ng-container *ngTemplateOutlet="date" /></td>
+            <td><span class="blank blank--days"></span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sheet__section">
+    <h2 class="sheet__heading">Observações</h2>
+    <div class="notes"></div>
+  </section>
+
+  <section class="sheet__signatures">
+    <div class="signature">
+      <span class="signature__line"></span>
+      Assinatura do funcionário
+    </div>
+    <div class="signature signature--date">
+      <span class="signature__line signature__line--date"
+        ><ng-container *ngTemplateOutlet="date"
+      /></span>
+      Data
+    </div>
+  </section>
+
+  <footer class="sheet__office">
+    <strong>Uso do RH:</strong>
+    recebido em <ng-container *ngTemplateOutlet="date" />
+    <span class="sheet__office-gap"></span>
+    digitado em <ng-container *ngTemplateOutlet="date" />
+    <span class="sheet__office-gap"></span>
+    por <span class="blank blank--name"></span>
+  </footer>
+</article>

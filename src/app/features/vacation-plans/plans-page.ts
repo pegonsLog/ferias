@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -35,6 +43,7 @@ import { NotificationService } from '../../shared/ui/notification-service';
 import { PageHeader } from '../../shared/ui/page-header';
 import { VisibleRows } from '../../shared/ui/visible-rows';
 import type { PlanFormData, PlanFormResult } from './plan-form-dialog';
+import { PlanSheet, PlanSheetEmployee } from './plan-sheet';
 
 const STATUS_ORDER: readonly PlanListStatus[] = ['nao-entregue', 'pendente', 'marcado'];
 
@@ -79,11 +88,15 @@ const yesNo = (value: boolean) => (value ? 'Sim' : 'Não');
     PageHeader,
     EmptyState,
     VisibleRows,
+    PlanSheet,
   ],
   templateUrl: './plans-page.html',
   styleUrl: './plans-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:beforeprint)': 'issuedAt.set(now())' },
+  host: {
+    '(window:beforeprint)': 'issuedAt.set(now())',
+    '(window:afterprint)': 'sheets.set([])',
+  },
 })
 export class PlansPage {
   private readonly router = inject(Router);
@@ -93,6 +106,7 @@ export class PlansPage {
   private readonly dialog = inject(MatDialog);
   private readonly confirm = inject(ConfirmService);
   private readonly notifications = inject(NotificationService);
+  private readonly injector = inject(Injector);
 
   protected readonly columns = [
     'status',
@@ -223,6 +237,30 @@ export class PlansPage {
   protected print(): void {
     this.issuedAt.set(new Date());
     window.print();
+  }
+
+  /**
+   * Formulários em branco para preencher à caneta (um por página). Enquanto houver folhas,
+   * a impressão mostra só elas no lugar da lista; ao fechar a impressão, a lista volta.
+   */
+  protected readonly sheets = signal<readonly PlanSheetEmployee[]>([]);
+
+  /** Um formulário por linha da lista, respeitando os filtros (ex.: só "Não entregue"). */
+  protected printSheets(rows: readonly PlanRow[] = this.rows()): void {
+    if (!rows.length) return;
+    this.sheets.set(rows.map((row) => this.sheetEmployee(row)));
+    afterNextRender(() => window.print(), { injector: this.injector });
+  }
+
+  private sheetEmployee(row: PlanRow): PlanSheetEmployee {
+    const employee = this.employees.findByRegistration(row.registration);
+    return {
+      registration: row.registration,
+      name: row.name,
+      office: employee?.office ?? '',
+      shift: employee?.shift ?? '',
+      admission: employee?.admission ?? '',
+    };
   }
 
   protected reload(): void {
