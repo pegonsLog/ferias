@@ -121,10 +121,6 @@ th {
   width: 14mm;
 }
 
-.blank--name {
-  width: 45mm;
-}
-
 .date {
   display: inline-flex;
   align-items: flex-end;
@@ -232,28 +228,4 @@ th {
   display: flex;
   align-items: flex-end;
   border-bottom: none;
-}
-
-.sheet__office {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.5mm;
-  white-space: nowrap;
-  padding-top: 3mm;
-  border-top: 1px dashed #94a3b8;
-  font-size: 8.5pt;
-  color: #475569;
-
-  .blank {
-    height: 5mm;
-  }
-}
-
-.sheet__office-gap {
-  width: 3mm;
-}
-
-.sheet__office .blank--name {
-  flex: 1;
-  width: auto;
 }
